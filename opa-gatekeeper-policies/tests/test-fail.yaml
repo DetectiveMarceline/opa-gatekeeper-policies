@@ -1,0 +1,28 @@
+# This pod should be REJECTED — it violates multiple Gatekeeper policies
+# Use this to verify policies are blocking non-compliant workloads
+#
+# Violations:
+#   1. Deployed to 'default' namespace
+#   2. No resource limits
+#   3. Privileged container
+#   4. Running as root
+#   5. Image from unauthorized registry
+#   6. Missing required labels
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-noncompliant-pod
+  namespace: default                          # VIOLATION: default namespace
+  labels:
+    app: test-app
+    # Missing 'team' label                    # VIOLATION: missing required label
+spec:
+  containers:
+    - name: app
+      image: docker.io/library/nginx:latest   # VIOLATION: unauthorized registry
+      securityContext:
+        privileged: true                      # VIOLATION: privileged container
+        # No runAsNonRoot                     # VIOLATION: running as root
+      # No resources.limits                   # VIOLATION: no resource limits
+      ports:
+        - containerPort: 80

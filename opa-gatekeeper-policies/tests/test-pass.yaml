@@ -1,0 +1,29 @@
+# This pod should pass ALL Gatekeeper policies
+# Use this to verify policies are working correctly
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-compliant-pod
+  namespace: test-namespace    # Not 'default'
+  labels:
+    app: test-app
+    team: platform
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+  containers:
+    - name: app
+      image: harbor.example.com/my-project/nginx:1.25    # Approved registry
+      securityContext:
+        privileged: false
+        readOnlyRootFilesystem: true
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 200m          # CPU limit defined
+          memory: 128Mi      # Memory limit defined
+      ports:
+        - containerPort: 8080

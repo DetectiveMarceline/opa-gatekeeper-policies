@@ -1,0 +1,20 @@
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8sblockdefaultnamespace
+  annotations:
+    description: "Denies workloads deployed to the default namespace"
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sBlockDefaultNamespace
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8sblockdefaultnamespace
+
+        violation[{"msg": msg}] {
+          input.review.object.metadata.namespace == "default"
+          msg := sprintf("%v '%v' cannot be deployed to the 'default' namespace. Use a dedicated namespace.", [input.review.object.kind, input.review.object.metadata.name])
+        }
